@@ -6,6 +6,13 @@
 
 Source: <https://github.com/re-Isearch/CoreQuarry> · Licensed under the [Apache License 2.0](#license)
 
+** NEWS **
+We will be presenting at FOSDEM '27 in Brussels: <https://fosdem.org/2027/>
+- Beyond Big Tech Search: Towards a Sovereign Digital Knowledge Commons, Sunday 31 January, 11:20–11:50 H.2215 <https://fosdem.org/2027/schedule/event/fosdem-2027-12889-beyond-big-tech-search-towards-a-sovereign-digital-knowledge-commons/>
+- The Hunt: Rethinking Retrieval for Agentic AI, Sunday 31 January, 15:16–15:36 UB2.252A
+<https://fosdem.org/2027/schedule/event/fosdem-2027-12879-the-hunt-rethinking-retrieval-for-agentic-ai/>
+
+
 **Contents:** [What it is](#what-it-is) · [Why local-first](#why-local-first) · [What you get](#what-you-get) · [Why did we develop this](#why-did-we-develop-this)  · [Why Textual Graphs](#why-textual-graphs) ·  [Where it's used](#where-its-used) · [Quickstart](#quickstart) · [Why it works this way](#why-it-works-this-way) · [What this repository is built from](#what-this-repository-is-built-from) · [Building, installing and developing](#building-installing-and-developing) · [Learn more](#learn-more) · [Thanks](#thanks)
 
 ## What it is
