@@ -7,7 +7,7 @@
 Source: <https://github.com/re-Isearch/CoreQuarry> · Licensed under the [Apache License 2.0](#license)
 
 **NEWS**
-We will be presenting at FOSDEM '27 in Brussels
+We will be presenting at FOSDEM '27
 
 - Beyond Big Tech Search: Towards a Sovereign Digital Knowledge Commons, Sunday 31 January, 11:20–11:50 H.2215 <https://fosdem.org/2027/schedule/event/fosdem-2027-12889-beyond-big-tech-search-towards-a-sovereign-digital-knowledge-commons/>
 - The Hunt: Rethinking Retrieval for Agentic AI, Sunday 31 January, 15:16–15:36 UB2.252A
