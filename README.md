@@ -14,7 +14,7 @@ We will be presenting at FOSDEM '27
 <https://fosdem.org/2027/schedule/event/fosdem-2027-12879-the-hunt-rethinking-retrieval-for-agentic-ai/>
 
 
-**Contents:** [What it is](#what-it-is) · [Why local-first](#why-local-first) · [What you get](#what-you-get) · [Why did we develop this](#why-did-we-develop-this)  · [Why Textual Graphs](#why-textual-graphs) ·  [Where it's used](#where-its-used) · [Quickstart](#quickstart) · [Why it works this way](#why-it-works-this-way) · [What this repository is built from](#what-this-repository-is-built-from) · [Building, installing and developing](#building-installing-and-developing) · [Learn more](#learn-more) · [Thanks](#thanks)
+**Contents:** [What it is](#what-it-is) · [Why local-first](#why-local-first) · [What you get](#what-you-get) · [Why did we develop this](#why-did-we-develop-this)  · [Why Textual Graphs](#why-textual-graphs) · [HNSW and HARE](#hnsw-and-hare-two-numerical-access-methods) ·  [Where it's used](#where-its-used) · [Quickstart](#quickstart) · [Why it works this way](#why-it-works-this-way) · [What this repository is built from](#what-this-repository-is-built-from) · [Building, installing and developing](#building-installing-and-developing) · [Learn more](#learn-more) · [Thanks](#thanks)
 
 ## What it is
 
@@ -25,9 +25,9 @@ That structure stays available at query time, so a search can return a phrase, t
 It combines three kinds of search in one engine:
 - Keyword search
 - Structural search (fields, paths, overlaps, record boundaries)
-- Semantic vector search.
+- Semantic vector search, with a choice of HNSW or HARE numerical retrieval.
 
-Most tools make you stitch two or three separate systems together to get all of that. CoreQuarry treats them as one problem.
+Most tools make you stitch two or three separate systems together to get all of that. CoreQuarry treats them as one problem. IB's PatArray-based lexical retrieval and Schmate's numerical retrieval address the same global positions (GPs) and spans, so they participate in a common query algebra. Semantic retrieval does not replace the original information space.
 
 And it runs *entirely on your own hardware*. No cloud service, no API key, no data leaving the building. That isn't a privacy feature bolted on afterwards; it's the reason the engine is built the way it is.
 
@@ -87,29 +87,26 @@ See our Constitution/Manifesto (in docs/CoreQuarryManifesto.pdf)
 
 <PRE>
 CoreQuarry / IB
-    authoritative documents
-    fields / GP coordinates
-    deletion state
-    persistence semantics
-             |
-             v
-Schmate
-    model management
-    text reconstruction
-    embedding/chunk semantics
-    shard management
-    metadata + model identity
-    vector persistence/rescoring
-    synchronization / GC
-             |
-             v
-modified HNSWLIB
-    graph
-    ANN traversal
-    filtering/deletion hooks
-    richer vector representations
-    quantization/storage-aware spaces
-    CPU/vectorized distance machinery
+    authoritative information and GP/span coordinates
+    PatArray lexical retrieval (SIS + sorted occurrence addresses)
+    structural and typed-field retrieval
+    record visibility / query algebra / source presentation
+                         |
+             optional numerical access
+                         |
+                       Schmate
+    model management / embedding and chunk semantics
+    original label and offset associations
+    per-field backend and model discovery
+              /                     \
+        enhanced HNSWlib              HARE
+        graph-based ANN               graph-free packed scan
+        graph maintenance             residual refinement
+        sharded indexes               immutable segments
+              \                     /
+                shared GP/span results
+                         |
+              IB's common result algebra
 </PRE>
 
 ## Why Textual Graphs
@@ -188,9 +185,57 @@ This changes vector search from the universal representation layer into one spec
 
 And that may be one of the most important consequences of textual graphs: **structure allows us to decide what should become a vector, rather than assuming that everything must become one.**
 
+## HNSW and HARE: two numerical access methods
+
+Schmate supports two alternative numerical access methods over the
+same underlying source coordinates.
+
+| | Enhanced HNSW | HARE (experimental) |
+|---|---|---|
+| Retrieval | Graph-based ANN traversal | Graph-free packed coarse scan and residual refinement |
+| Persistent namespace | `.hix` (with optional shards) | `.hare` directory with a manifest and immutable segments |
+| New namespace configuration | `M > 0` | `M = 0` |
+| Source reference | Original IB GP/span via label/offset | The same original IB GP/span via label/offset |
+
+HARE removes the graph and its construction/maintenance requirements.
+It scans a compact numerical representation and refines the candidate
+shortlist. Its current L2 kNN backend uses packed coarse signs and
+2–6 residual bits per dimension. For example, at 1,024 dimensions and
+six residual bits, a numerical row occupies 912 bytes plus 44 bytes of
+bound metadata, compared with 4,096 bytes for the original FP32
+embedding. This excludes file headers, separate sidecars, source text,
+model weights and runtime memory. It is not a claim about total memory
+or a universal performance advantage over HNSW.
+
+The two methods are interchangeable at the retrieval interface, not
+on disk. A field's existing persistent metadata selects its backend
+and model before any numerical structures are opened. New fields
+follow the configuration defaults. To maintain both representations
+over the same source span, assign different field names; a HIX and a
+HARE namespace under the same physical field stem is an error.
+
+Opening an IB database or running a purely lexical query does not
+require loading an embedding model or allocating a vector index.
+Numerical retrieval returns coordinates, not fixed text chunks.
+Text is reconstructed only when needed for presentation or explicit
+source inspection. The retrieval granularity is determined by the
+query and the structural algebra, rather than by the chunks used to
+generate the vectors.
+
+HARE is opt-in in the current development snapshot. The integrated
+read/write path, coordinate-only retrieval and source inspection have
+been tested on an Apple M1 Pro. HNSW remains available; no existing
+index is automatically converted. See the [Schmate README](https://github.com/re-Isearch/Schmate)
+and [HARE build instructions](#building-with-hare).
+
 ### Models
 
-Any field/path can choose from one of three embedding models-- with their own hyper-parameters-- and raw (pre-defined vectors).
+Any field/path can use a configured embedding model and its own
+numerical hyperparameters. IB has three named vector datatypes
+(`vector`, `vector_2`, `vector_3`) and a raw-vector datatype
+(`vector_raw`). The historical HNSW datatype spellings remain
+aliases, not backend selectors. Raw-vector support is not a claim
+that every backend supports every raw-vector operation.
 
 For example in Patent search (using 2 models):
 
@@ -221,7 +266,7 @@ It delivers:
 
 ## Quickstart
 
-This walks through building CoreQuarry and running your first search. It assumes a Unix-like system (Linux or macOS) with `git`, `cmake`, and a C++17-capable compiler already installed.
+This walks through building CoreQuarry and running your first search. It assumes a Unix-like system (Linux or macOS) with `git`, `cmake`, and a modern C++20-capable compiler for the integrated Schmate build.
 
 ### 1. Get the code
 
@@ -275,7 +320,7 @@ This covers keyword and structural search. Semantic search layers on top once a 
 
 
 
-**It's fast, on hardware you already have.** Benchmarked on an Apple M1 Pro (16GB RAM, no server-grade hardware) against 768-dimension vectors:
+**It's fast, on hardware you already have.** The following are the existing HNSW benchmarks on an Apple M1 Pro (16GB RAM, no server-grade hardware) against 768-dimension vectors, not HARE benchmarks:
 
 | Engine | Approx. QPS |
 |---|---|
@@ -293,9 +338,10 @@ On a single thread, comparing CoreQuarry's HNSW implementation directly against 
 
 CoreQuarry is the meeting point of three sub-projects, each usable on its own:
 
-- **[`ib`](https://github.com/re-Isearch/ib)** is the core lexical and structural search engine, the part with the thirty-year history. It handles indexing, document structure, and query processing on its own, with no vector search required.
-- **[`Schmate`](https://github.com/re-Isearch/Schmate)** is the vector-search engine, built on `bert.cpp`, `llama.cpp`, and CoreQuarry's own fork of HNSWlib.
+- **[`ib`](https://github.com/re-Isearch/ib)** is the core lexical and structural search engine, the part with the thirty-year history. It handles PatArray-based lexical retrieval, indexing, document structure, and query algebra on its own, with no vector search required.
+- **[`Schmate`](https://github.com/re-Isearch/Schmate)** is the numerical retrieval engine, built on `bert.cpp`, `llama.cpp`, and two numerical backends: enhanced HNSWlib and HARE.
 - **HNSWlib** (bundled inside Schmate) started as Yury Malkov's reference implementation and has been heavily optimised and extended with SIMD instructions and quantisation support.
+- **HARE** (also in Schmate) is the alternative graph-free numerical backend, with compact encoded rows, SIMD coarse scanning, residual refinement and manifest-managed immutable segments.
 - **[`bert.cpp`](https://github.com/re-Isearch/bert.cpp)** runs the embedding models that Schmate searches over, built on the [ggml](https://github.com/ggml-org/ggml) tensor library, with CUDA, Metal and Vulkan backends.
 
 
@@ -305,6 +351,63 @@ You don't need to think about this split day to day, `quarry` ties all three tog
 
 If you followed the [quickstart](#quickstart) above, you already have a working build. This section covers the parts that quickstart skips: where models live on disk, keeping submodules current, and a smaller-footprint option.
 
+
+### Building with HARE
+
+Use an integrated checkout with HARE-capable IB and Schmate revisions.
+The ordinary build remains HNSW-capable; enable HARE explicitly:
+
+```bash
+cmake -S . -B build \
+  -DBUILD_VECTOR_INDEX=ON \
+  -DSCHMATE_BUILD_ENERGY_TESTS=ON \
+  -DSCHMATE_ENABLE_HARE_READER=ON \
+  -DIB_BUILD_SCORING_TESTS=ON
+cmake --build build -j 4
+```
+
+The historically named HARE reader flag now enables the writer too.
+The energy-test option currently supplies the HARE libraries on
+supported POSIX GNU/Clang builds. The IB scoring-test option enables
+the integrated IB regression suite. Run the tests in the corresponding
+build subdirectories:
+
+```bash
+ctest --test-dir build/Schmate --output-on-failure
+ctest --test-dir build/ib --output-on-failure
+```
+
+Use the Schmate `config_editor` to configure the embedding model and
+numerical parameters. For a new HARE namespace choose `M=0`, L2 kNN,
+a supported power-of-two embedding dimension (8–32768), 2–6 residual
+bits, and a sufficient candidate budget in two-stage mode. Do not enable
+extra index-side normalization, Matryoshka truncation or original-vector
+rescoring for the current HARE backend. For HNSW retain a positive M.
+
+For IB, place the configuration in `~/.ib/vector_config.bin` or
+point a `[VECTOR]` (or `[VECTOR_2]` / `[VECTOR_3]`) section's
+`project` setting at the directory containing `config.bin`.
+System defaults live in `/etc/ib/vector_config.bin`; the previous
+`hnsw_config.bin` names and HNSW configuration sections remain
+compatibility fallbacks.
+
+The diagnostic tools are separate but share the same source-coordinate
+inspection code:
+
+```bash
+./ib/bin/quarry hix /path/to/DB.006.hix --header-only
+./ib/bin/quarry hare /path/to/DB.006.hare
+./ib/bin/quarry hare /path/to/DB.006.hare --audit-metadata
+./ib/bin/quarry hare /path/to/DB.006.hare --label 0
+```
+
+The standalone tools `Ihix` and `Ihare` provide the same entry points.
+Ihare's summary opens neither the numerical payload nor the model.
+The metadata audit validates bound offset companions against the
+manifest; it does not open or verify the numerical files. Explicit
+source inspection reads the selected source from IB. Stop writers
+before inspecting mutable source slots. Physical numerical rows,
+populated OBN slots and live IB records are different quantities.
 
 ### Model paths
 
