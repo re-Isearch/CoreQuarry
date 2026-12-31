@@ -14,7 +14,18 @@ We will be presenting at FOSDEM '27
 <https://fosdem.org/2027/schedule/event/fosdem-2027-12879-the-hunt-rethinking-retrieval-for-agentic-ai/>
 
 
-**Contents:** [What it is](#what-it-is) · [Why local-first](#why-local-first) · [What you get](#what-you-get) · [Why did we develop this](#why-did-we-develop-this)  · [Why Textual Graphs](#why-textual-graphs) · [HNSW and HARE](#hnsw-and-hare-two-numerical-access-methods) ·  [Where it's used](#where-its-used) · [Quickstart](#quickstart) · [Why it works this way](#why-it-works-this-way) · [What this repository is built from](#what-this-repository-is-built-from) · [Building, installing and developing](#building-installing-and-developing) · [Learn more](#learn-more) · [Thanks](#thanks)
+**Contents:** [Releases](#releases) · [What it is](#what-it-is) · [Why local-first](#why-local-first) · [What you get](#what-you-get) · [Why did we develop this](#why-did-we-develop-this)  · [Why Textual Graphs](#why-textual-graphs) · [HNSW and HARE](#hnsw-and-hare-two-numerical-access-methods) ·  [Where it's used](#where-its-used) · [Quickstart](#quickstart) · [Why it works this way](#why-it-works-this-way) · [What this repository is built from](#what-this-repository-is-built-from) · [Building, installing and developing](#building-installing-and-developing) · [Learn more](#learn-more) · [Thanks](#thanks)
+
+## Releases
+
+**[CoreQuarry v1.0.0-rc.1](https://github.com/re-Isearch/CoreQuarry/releases/tag/v1.0.0-rc.1)** is the tested source pre-release. Its release notes include build instructions, regression results and the exact pinned component revisions.
+
+Companion component pre-releases:
+
+- [IB — corequarry-v1.0.0-rc.1](https://github.com/re-Isearch/ib/releases/tag/corequarry-v1.0.0-rc.1) — lexical and structural retrieval.
+- [Schmate — corequarry-v1.0.0-rc.1](https://github.com/re-Isearch/Schmate/releases/tag/corequarry-v1.0.0-rc.1) — numerical retrieval, HNSW and experimental HARE.
+
+Use the tagged recursive checkout for the reproducible, tested integration snapshot; `main` is the ongoing development branch and may differ.
 
 ## What it is
 
