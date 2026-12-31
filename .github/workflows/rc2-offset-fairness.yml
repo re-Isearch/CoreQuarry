@@ -1,0 +1,42 @@
+name: RC.2 OffsetFile writer fairness gate
+on:
+  push:
+    branches:
+      - ci/rc2-offset-fairness-05f5a1c
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout pinned integrated source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build pkg-config libdb-dev libgdbm-dev libgdbm-compat-dev uuid-dev libmagic-dev libjemalloc-dev libssl-dev zlib1g-dev libxml2-dev libcurl4-openssl-dev
+      - name: Verify submodules
+        run: |
+          git submodule status --recursive
+          test "$(git -C ib rev-parse HEAD)" = "be7ac4e70722266b69a281eef3a2cc2b76c8d553"
+          test "$(git -C Schmate rev-parse HEAD)" = "05f5a1c2cedba962dc0e98d6b6ac20f21059d8e8"
+          test "$(git -C ggml rev-parse HEAD)" = "179b60f27b1019d42da01ac532cabdb8f73ba8b7"
+          test "$(git -C bert.cpp rev-parse HEAD)" = "8f631c40680a5bdf6cf195149a6d207fce150315"
+      - name: Configure integrated HARE and vector build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_VECTOR_INDEX=ON -DSCHMATE_BUILD_ENERGY_TESTS=ON \
+            -DSCHMATE_ENABLE_HARE_READER=ON -DSCHMATE_BUILD_Q8_TESTS=ON \
+            -DIB_BUILD_SCORING_TESTS=ON
+      - name: Build all targets
+        run: cmake --build build --parallel 2 -- -k
+      - name: OffsetFile writer progress repeat (20 runs)
+        run: ctest --test-dir build/Schmate -R '^offset_file$' --repeat until-fail:20 --output-on-failure --no-tests=error --timeout 60
+      - name: Schmate regression suite
+        run: ctest --test-dir build/Schmate --output-on-failure --no-tests=error --timeout 120
+      - name: IB regression suite
+        run: ctest --test-dir build/ib --output-on-failure --no-tests=error --timeout 120
