@@ -22,7 +22,7 @@ jobs:
       - name: Verify submodules
         run: |
           git submodule status --recursive
-          test "$(git -C ib rev-parse HEAD)" = "1faa197be411fcf83075319c2b99a50929ba414b"
+          test "$(git -C ib rev-parse HEAD)" = "23d195c702030c94c866d9cc1dc093cb0776257d"
           test "$(git -C Schmate rev-parse HEAD)" = "169a0e58548b8d279584c518ae99863e2ac6cea8"
       - name: Configure integrated HARE and vector build
         run: |
