@@ -1,0 +1,38 @@
+name: HARE retirement integration gate
+on:
+  push:
+    branches:
+      - ci/hare-retirement-integration-1faa197
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout pinned integrated source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build pkg-config libdb-dev libgdbm-dev libgdbm-compat-dev uuid-dev libmagic-dev libjemalloc-dev libssl-dev zlib1g-dev libxml2-dev libcurl4-openssl-dev
+      - name: Verify submodules
+        run: |
+          git submodule status --recursive
+          test "$(git -C ib rev-parse HEAD)" = "1faa197be411fcf83075319c2b99a50929ba414b"
+          test "$(git -C Schmate rev-parse HEAD)" = "169a0e58548b8d279584c518ae99863e2ac6cea8"
+      - name: Configure integrated HARE and vector build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_VECTOR_INDEX=ON -DSCHMATE_BUILD_ENERGY_TESTS=ON \
+            -DSCHMATE_ENABLE_HARE_READER=ON -DSCHMATE_BUILD_Q8_TESTS=ON \
+            -DIB_BUILD_SCORING_TESTS=ON
+      - name: Build all targets
+        run: cmake --build build --parallel 2
+      - name: Schmate regression suite
+        run: ctest --test-dir build/Schmate --output-on-failure --no-tests=error
+      - name: IB regression suite
+        run: ctest --test-dir build/ib --output-on-failure --no-tests=error
