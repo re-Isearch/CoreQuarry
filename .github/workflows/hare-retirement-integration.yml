@@ -22,7 +22,7 @@ jobs:
       - name: Verify submodules
         run: |
           git submodule status --recursive
-          test "$(git -C ib rev-parse HEAD)" = "23d195c702030c94c866d9cc1dc093cb0776257d"
+          test "$(git -C ib rev-parse HEAD)" = "845ffd5430555ba684c3817efc359804722a92dd"
           test "$(git -C Schmate rev-parse HEAD)" = "169a0e58548b8d279584c518ae99863e2ac6cea8"
       - name: Configure integrated HARE and vector build
         run: |
@@ -31,7 +31,7 @@ jobs:
             -DSCHMATE_ENABLE_HARE_READER=ON -DSCHMATE_BUILD_Q8_TESTS=ON \
             -DIB_BUILD_SCORING_TESTS=ON
       - name: Build all targets
-        run: cmake --build build --parallel 2
+        run: cmake --build build --parallel 2 -- -k
       - name: Schmate regression suite
         run: ctest --test-dir build/Schmate --output-on-failure --no-tests=error
       - name: IB regression suite
