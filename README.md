@@ -348,6 +348,8 @@ This covers keyword and structural search. Semantic search layers on top once a 
 
 On a single thread, comparing CoreQuarry's HNSW implementation directly against FAISS's own on a one-million-vector set: CoreQuarry sustains around 3,000 queries per second against FAISS's 200–600. Full methodology, further benchmarks, and results on lower-power hardware are in the [Briefing](docs/CoreQuarryBriefing.pdf).
 
+For a separate, more recent numerical-retrieval workload, see the [RC.2 MS MARCO 100k benchmark on the M1 Pro](docs/benchmarks/rc2-msmarco-100k/README.md), with plots, exact-neighbour recall, HNSW (FP32 and Q8), HARE, managed retrieval, reproducibility commands and limitations. These results use 1,024-dimensional embeddings and are not directly comparable to the older 768-dimensional tests.
+
 
 ## What this repository is built from
 

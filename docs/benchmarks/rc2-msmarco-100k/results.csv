@@ -1,0 +1,11 @@
+method,family,N,Q,efSearch,C,mean_ms,p95_ms,oracle_recall_at_10,serial_qps,build_s,peak_process_rss_GiB,notes
+FP32 HNSW,fp32,100000,1000,150,,1.018928,1.261,0.988,981.424,138.537,0.901,prior reported RC.2 result; raw log pending
+HARE NEON relaxed,hare,100000,1000,,200,1.401901874,1.480334,0.988,713.3166868139874,,,native lab; 3 repeats
+HARE NEON precise,hare,100000,1000,,200,1.487711642,1.571292,0.988,672.1732705241544,,,native lab; 3 repeats
+HARE managed numeric,managed,100000,1000,,200,1.575332,1.634417,,634.786689,,,3 repeats; quality not separately measured
+HARE pinned public,managed,100000,1000,,200,1.590411,1.639792,,628.768126,,,3 repeats; quality not separately measured
+HARE managed cached,managed,100000,1000,,200,1.640756,1.69575,,609.475152,,,3 repeats; quality not separately measured
+Q8 HNSW direct C10,q8,100000,1000,150,10,2.369763,2.97,0.945,421.983,355.64,0.511,direct interval; no refinement counted
+Q8 HNSW + FP32 C50,q8,100000,1000,150,50,2.601035,3.229,0.988,384.462,360.233,0.589,end-to-end
+HARE managed uncached,managed,100000,1000,,200,2.815502,2.981125,,355.176388,,,3 repeats; quality not separately measured
+Q8 HNSW + FP32 C200,q8,100000,1000,200,200,3.524362,4.46,0.992,283.739,354.913,0.611,end-to-end
