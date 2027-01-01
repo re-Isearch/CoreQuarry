@@ -18,12 +18,14 @@ We will be presenting at FOSDEM '27
 
 ## Releases
 
-**[CoreQuarry v1.0.0-rc.1](https://github.com/re-Isearch/CoreQuarry/releases/tag/v1.0.0-rc.1)** is the tested source pre-release. Its release notes include build instructions, regression results and the exact pinned component revisions.
+**[CoreQuarry v1.0.0-rc.2](https://github.com/re-Isearch/CoreQuarry/releases/tag/v1.0.0-rc.2)** is the current tested source pre-release. It includes Schmate's OffsetFile writer fairness fix, preventing incoming readers from starving queued writers while preserving concurrent shared reads. The full integrated regression suites passed on Linux CI and maintainer-tested macOS (45/45 Schmate and 24/24 IB tests on each platform), and the repeated OffsetFile regression passed 20/20 on each. See the release notes for build instructions, validation details and exact pinned component revisions.
 
 Companion component pre-releases:
 
-- [IB — corequarry-v1.0.0-rc.1](https://github.com/re-Isearch/ib/releases/tag/corequarry-v1.0.0-rc.1) — lexical and structural retrieval.
-- [Schmate — corequarry-v1.0.0-rc.1](https://github.com/re-Isearch/Schmate/releases/tag/corequarry-v1.0.0-rc.1) — numerical retrieval, HNSW and experimental HARE.
+- [IB — corequarry-v1.0.0-rc.1](https://github.com/re-Isearch/ib/releases/tag/corequarry-v1.0.0-rc.1) — lexical and structural retrieval; the pinned IB revision is unchanged in RC.2.
+- [Schmate — corequarry-v1.0.0-rc.2](https://github.com/re-Isearch/Schmate/releases/tag/corequarry-v1.0.0-rc.2) — numerical retrieval, HNSW and experimental HARE.
+
+The previous [CoreQuarry v1.0.0-rc.1 release](https://github.com/re-Isearch/CoreQuarry/releases/tag/v1.0.0-rc.1) remains available.
 
 Use the tagged recursive checkout for the reproducible, tested integration snapshot; `main` is the ongoing development branch and may differ.
 
@@ -282,9 +284,11 @@ This walks through building CoreQuarry and running your first search. It assumes
 ### 1. Get the code
 
 ```bash
-git clone --recurse-submodules https://github.com/re-Isearch/CoreQuarry.git
+git clone --recurse-submodules --branch v1.0.0-rc.2 https://github.com/re-Isearch/CoreQuarry.git
 cd CoreQuarry
 ```
+
+This checks out the tested RC.2 source snapshot. Omit `--branch v1.0.0-rc.2` to clone the ongoing development branch instead.
 
 CoreQuarry is built from three of its own sub-projects (`ib`, `Schmate`, `bert.cpp`) plus the external `ggml` tensor library. `ggml` is now a pinned submodule like the rest, so the single clone command above brings in everything at a known-compatible set of versions. You don't need to clone it separately.
 
