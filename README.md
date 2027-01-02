@@ -350,6 +350,8 @@ On a single thread, comparing CoreQuarry's HNSW implementation directly against 
 
 For a separate, more recent numerical-retrieval workload, see the [RC.2 MS MARCO 100k benchmark on the M1 Pro](docs/benchmarks/rc2-msmarco-100k/README.md), with plots, exact-neighbour recall, HNSW (FP32 and Q8), HARE, managed retrieval, reproducibility commands and limitations. These results use 1,024-dimensional embeddings and are not directly comparable to the older 768-dimensional tests.
 
+The follow-up [RC.2 MS MARCO scaling study (100k–500k, 1M pending)](docs/benchmarks/rc2-msmarco-scaling/README.md) uses nested corpus prefixes and the same 100 tuning queries, with provenance, latency, recall, coarse-scoring throughput and memory plots.
+
 
 ## What this repository is built from
 

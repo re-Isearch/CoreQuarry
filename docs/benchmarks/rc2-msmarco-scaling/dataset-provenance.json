@@ -1,0 +1,56 @@
+{
+  "dataset": "BEIR/msmarco",
+  "status": "maintainer-reported verified assembly",
+  "N": 1000000,
+  "D": 1024,
+  "query_count": 2000,
+  "tuning": 1000,
+  "acceptance": 1000,
+  "scaling_query_count": 100,
+  "sampling_seed": 20261225,
+  "dev_queries": 6980,
+  "mandatory_passages": 7433,
+  "reserved_test_queries": 43,
+  "base_bytes": 4100000000,
+  "query_bytes": 8200000,
+  "homogeneous_export": false,
+  "original_prefix_preserved_bitwise": true,
+  "original_queries_preserved_bitwise": true,
+  "held_out_validated": false,
+  "official_full_corpus_score": false,
+  "sha256": {
+    "base_1m": "fc08866ea404655aee8bacdad2d5f4f1a2e37da8545a7323518a282843be525a",
+    "queries": "91bcf9d141d4aa93e532fdfdaf9f961abb644f930679c504ea628f1bda67cba7",
+    "base_100k": "4bfdc5e7de741fc6da80040072625ec1004d733ee978628e7a26c09624177e3a",
+    "model": "3475a261c0c52536503b8266ea94c6c76a3b282f0ce5d0b12452288ee7eff48a",
+    "original_exporter": "567eec55f56370280fcaf0c04e493254f47a47c0eb6f936f859f357ca0bb74cb",
+    "rc2_exporter": "d16e501c110dd630a5bc8fb44e0e6ac0e8c8433d25d81dd68ae5bf30c6347ace",
+    "tail_text": "b16b2fdb924aa453e8e2a82f4f2f356a4925d02021a867694b6bf0a8506f1f4b",
+    "preparation_1m": "ec1c626acf3a2eb86884f4a2ab48c57facd1d242c6f0a6561556c8d52886e254"
+  },
+  "corequarry_rc2": "67325d46c386649508367e6efce027432ad02f7d",
+  "schmate_rc2": "05f5a1c2cedba962dc0e98d6b6ac20f21059d8e8",
+  "tail": {
+    "first_row": 100000,
+    "rows": 900000,
+    "bytes": 3690000000,
+    "blank_lines_skipped": 0,
+    "export_seconds": 25969.01
+  },
+  "pilot": {
+    "base": {
+      "tested": 256,
+      "bitwise_identical": 255,
+      "max_abs": 0.0000529959797859,
+      "max_l2": 0.000515146130862,
+      "min_cosine": 0.999999867312233
+    },
+    "query": {
+      "tested": 128,
+      "bitwise_identical": 56,
+      "max_abs": 0.0000893548130989,
+      "max_l2": 0.000814642796851,
+      "min_cosine": 0.999999668178562
+    }
+  }
+}
